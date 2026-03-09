@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryShelf — A Place Where Stories Live</title>
+    <!-- CSS Link -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">StoryShelf</a>
+            <button id="themeToggle" title="Toggle Theme">
+                <span id="themeIcon">☀️</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container hero-content">
+            <h1 class="fade-in">StoryShelf — A Place Where Stories Live</h1>
+            <p class="fade-in">A curated world of knowledge. Your digital sanctuary for books.</p>
+            <div>
+                <a href="#books" class="btn btn-primary">Explore Books</a>
+                <a href="#categories" class="btn btn-secondary">Browse Categories</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="categories" class="categories-section">
+            <h2 class="section-title">Categories</h2>
+            <div class="category-filters">
+                <button class="filter-btn active" onclick="filterBooks('all', this)">All</button>
+                <button class="filter-btn" onclick="filterBooks('Fiction', this)">Fiction</button>
+                <button class="filter-btn" onclick="filterBooks('Non-Fiction', this)">Non-Fiction</button>
+                <button class="filter-btn" onclick="filterBooks('Fantasy', this)">Fantasy</button>
+                <button class="filter-btn" onclick="filterBooks('Mystery', this)">Mystery</button>
+                <button class="filter-btn" onclick="filterBooks('Romance', this)">Romance</button>
+                <button class="filter-btn" onclick="filterBooks('Science & Technology', this)">Science & Tech</button>
+            </div>
+        </section>
+
+        <section id="books" class="books-grid"></section>
+
+        <section id="about" class="about-section">
+            <h2>About StoryShelf</h2>
+            <p>Designed for students and readers to find their next favorite story in a calm, beautiful space.</p>
+        </section>
+    </main>
+
+    <!-- Book Detail Modal -->
+    <div id="bookModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-body">
+                <div class="modal-img">
+                    <img id="modalCover" src="" alt="">
+                </div>
+                <div class="modal-info">
+                    <div id="modalCategory" class="book-category"></div>
+                    <h2 id="modalTitle"></h2>
+                    <p id="modalAuthor" class="author"></p>
+                    <p id="modalDesc" class="description"></p>
+                    <button id="modalReadBtn" class="btn btn-primary">Read Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-logo">StoryShelf</div>
+        <nav class="footer-nav">
+            <a href="#">Home</a><a href="#books">Books</a><a href="#about">About</a>
+        </nav>
+        <p>&copy; 2024 StoryShelf</p>
+    </footer>
+
+    <!-- JS Link -->
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryShelf — A Place Where Stories Live</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #fcf9f2;
+            --card-bg: #ffffff;
+            --text-primary: #2d2424;
+            --text-secondary: #5e5050;
+            --accent-primary: #a67b5b;
+            --accent-secondary: #ebd9c8;
+            --nav-bg: rgba(252, 249, 242, 0.9);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            --hero-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1616;
+            --card-bg: #2a2424;
+            --text-primary: #f2e9e9;
+            --text-secondary: #c0b2b2;
+            --accent-primary: #d1a684;
+            --accent-secondary: #3d3434;
+            --nav-bg: rgba(26, 22, 22, 0.9);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --hero-gradient: linear-gradient(135deg, #2a2424 0%, #1a1616 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            line-height: 1.6;
+            transition: background-color 0.5s ease;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            background-color: var(--nav-bg);
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--accent-secondary);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--accent-primary);
+        }
+
+        #themeToggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            color: var(--text-primary);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--accent-secondary);
+        }
+
+        #themeToggle:hover {
+            background: var(--accent-secondary);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 10rem 0 6rem;
+            background: var(--hero-gradient);
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            margin: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(166, 123, 91, 0.3);
+        }
+
+        /* Categories */
+        .categories-section {
+            padding: 4rem 0 2rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .category-filters {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.5rem;
+            border: 1px solid var(--accent-secondary);
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        /* Books Grid */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2.5rem;
+            padding: 2rem 0 6rem;
+        }
+
+        .book-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--accent-secondary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .book-cover {
+            height: 380px;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .book-info {
+            padding: 1.5rem;
+        }
+
+        .book-category {
+            font-size: 0.8rem;
+            color: var(--accent-primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-title {
+            font-size: 1.4rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .book-author {
+            color: var(--text-secondary);
+        }
+
+        /* About & Footer */
+        .about-section {
+            padding: 5rem 2rem;
+            background: var(--accent-secondary);
+            border-radius: 30px;
+            text-align: center;
+            margin-bottom: 4rem;
+            opacity: 0.8;
+        }
+
+        .footer {
+            padding: 4rem 0;
+            border-top: 1px solid var(--accent-secondary);
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-family: 'Playfair Display', serif;
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+        }
+
+        .footer-nav a {
+            margin: 0 1rem;
+            text-decoration: none;
+            color: var(--text-secondary);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            max-width: 800px;
+            width: 100%;
+            border-radius: 30px;
+            overflow: hidden;
+            display: flex;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            animation: modalSlide 0.4s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .modal-body {
+            display: flex;
+            width: 100%;
+        }
+
+        .modal-img {
+            width: 40%;
+            background: #e0e0e0;
+        }
+
+        .modal-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-info {
+            width: 60%;
+            padding: 3rem;
+        }
+
+        .modal-info h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-info .author {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-info .description {
+            margin-bottom: 2rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .modal-content {
+                flex-direction: column;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+            .modal-img {
+                width: 100%;
+                height: 300px;
+            }
+
+            .modal-info {
+                width: 100%;
+                padding: 2rem;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">StoryShelf</a>
+            <button id="themeToggle" title="Toggle Theme">
+                <span id="themeIcon">☀️</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container hero-content">
+            <h1 class="fade-in">StoryShelf — A Place Where Stories Live</h1>
+            <p class="fade-in">A curated world of knowledge. Your digital sanctuary for books.</p>
+            <div>
+                <a href="#books" class="btn btn-primary">Explore Books</a>
+                <a href="#categories" class="btn btn-secondary">Browse Categories</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="categories" class="categories-section">
+            <h2 class="section-title">Categories</h2>
+            <div class="category-filters">
+                <button class="filter-btn active" onclick="filterBooks('all', this)">All</button>
+                <button class="filter-btn" onclick="filterBooks('Fiction', this)">Fiction</button>
+                <button class="filter-btn" onclick="filterBooks('Non-Fiction', this)">Non-Fiction</button>
+                <button class="filter-btn" onclick="filterBooks('Fantasy', this)">Fantasy</button>
+                <button class="filter-btn" onclick="filterBooks('Mystery', this)">Mystery</button>
+                <button class="filter-btn" onclick="filterBooks('Romance', this)">Romance</button>
+                <button class="filter-btn" onclick="filterBooks('Science & Technology', this)">Science & Tech</button>
+            </div>
+        </section>
+
+        <section id="books" class="books-grid"></section>
+
+        <section id="about" class="about-section">
+            <h2>About StoryShelf</h2>
+            <p>Designed for students and readers to find their next favorite story in a calm, beautiful space.</p>
+        </section>
+    </main>
+
+    <!-- Book Detail Modal -->
+    <div id="bookModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-body">
+                <div class="modal-img">
+                    <img id="modalCover" src="" alt="">
+                </div>
+                <div class="modal-info">
+                    <div id="modalCategory" class="book-category"></div>
+                    <h2 id="modalTitle"></h2>
+                    <p id="modalAuthor" class="author"></p>
+                    <p id="modalDesc" class="description"></p>
+                    <button class="btn btn-primary" onclick="alert('Currently reading feature coming soon!')">Read
+                        Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-logo">StoryShelf</div>
+        <nav class="footer-nav">
+            <a href="#">Home</a><a href="#books">Books</a><a href="#about">About</a>
+        </nav>
+        <p>&copy; 2024 StoryShelf</p>
+    </footer>
+
+    <script>
+        const books = [
+            {
+                title: "The Midnight Library",
+                author: "Matt Haig",
+                category: "Fiction",
+                cover: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=400",
+                desc: "Between life and death there is a library, and within that library, the shelves go on forever. Every book provides a chance to try another life you could have lived."
+            },
+            {
+                title: "Sapiens",
+                author: "Yuval Noah Harari",
+                category: "Non-Fiction",
+                cover: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=400",
+                desc: "A Brief History of Humankind. Dr. Yuval Noah Harari spans the whole of human history, from the very first humans to walk the earth to the radical—and sometimes devastating—breakthroughs of the Cognitive, Agricultural, and Scientific Revolutions."
+            },
+            {
+                title: "The Hobbit",
+                author: "J.R.R. Tolkien",
+                category: "Fantasy",
+                cover: "https://images.unsplash.com/photo-1621351123081-794d7f594a21?q=80&w=400",
+                desc: "Bilbo Baggins is a hobbit who enjoys a comfortable, unambitious life, rarely traveling any farther than his pantry or cellar. But his contentment is disturbed when the wizard Gandalf and a company of dwarves arrive on his doorstep."
+            },
+            {
+                title: "Gone Girl",
+                author: "Gillian Flynn",
+                category: "Mystery",
+                cover: "https://images.unsplash.com/photo-1531012278480-3a77bd2f5466?q=80&w=400",
+                desc: "On a warm summer morning in North Carthage, Missouri, it is Nick and Amy Dunne's fifth wedding anniversary. Presents are being wrapped and reservations are being made when Nick's clever and beautiful wife disappears."
+            },
+            {
+                title: "Pride and Prejudice",
+                author: "Jane Austen",
+                category: "Romance",
+                cover: "https://images.unsplash.com/photo-1543004218-ee141104975a?q=80&w=400",
+                desc: "The story follows the main character, Elizabeth Bennet, as she deals with issues of manners, upbringing, morality, education, and marriage in the society of the landed gentry of the British Regency."
+            },
+            {
+                title: "Cosmos",
+                author: "Carl Sagan",
+                category: "Science & Technology",
+                cover: "https://images.unsplash.com/photo-1614728263952-84ea206f0c4c?q=80&w=400",
+                desc: "Cosmos has 13 heavily illustrated chapters, corresponding to the 13 episodes of the Cosmos television series. The book and television series were developed together and intended to explore the nature of the universe."
+            },
+            {
+                title: "Circe",
+                author: "Madeline Miller",
+                category: "Fantasy",
+                cover: "https://images.unsplash.com/photo-1474932430478-3a7fb0500eed?q=80&w=400",
+                desc: "In the house of Helios, god of the sun and mightiest of the Titans, a daughter is born. But Circe is a strange child—not powerful, like her father, nor viciously alluring like her mother."
+            },
+            {
+                title: "The Silent Patient",
+                author: "Alex Michaelides",
+                category: "Mystery",
+                cover: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=400",
+                desc: "Alicia Berenson’s life is seemingly perfect. A famous painter married to an in-demand fashion photographer, she lives in a grand house with big windows overlooking a park in one of London’s most desirable areas. One evening her husband Gabriel returns home late and she shoots him five times in the face."
+            }
+        ];
+
+        function renderBooks(filter = 'all') {
+            const grid = document.getElementById('books');
+            grid.innerHTML = '';
+            const filtered = filter === 'all' ? books : books.filter(b => b.category === filter);
+
+            filtered.forEach((book, index) => {
+                grid.innerHTML += `
+                    <div class="book-card fade-in" onclick="openBook(${books.indexOf(book)})">
+                        <div class="book-cover">
+                            <img src="${book.cover}" alt="${book.title}" onerror="this.src='https://via.placeholder.com/400x600?text=Book+Cover'">
+                        </div>
+                        <div class="book-info">
+                            <div class="book-category">${book.category}</div>
+                            <h3 class="book-title">${book.title}</h3>
+                            <p class="book-author">${book.author}</p>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function openBook(index) {
+            const book = books[index];
+            document.getElementById('modalTitle').innerText = book.title;
+            document.getElementById('modalAuthor').innerText = "By " + book.author;
+            document.getElementById('modalCategory').innerText = book.category;
+            document.getElementById('modalDesc').innerText = book.desc;
+            document.getElementById('modalCover').src = book.cover;
+            document.getElementById('bookModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Stop scrolling
+        }
+
+        function closeModal(event) {
+            document.getElementById('bookModal').style.display = 'none';
+            document.body.style.overflow = 'auto'; // Allow scrolling again
+        }
+
+        function filterBooks(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderBooks(category);
+        }
+
+        const themeBtn = document.getElementById('themeToggle');
+        themeBtn.onclick = () => {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('themeIcon').innerText = isDark ? '☀️' : '🌙';
+        };
+
+        window.onload = () => renderBooks();
+    </script>
+</body>
+
+</html>

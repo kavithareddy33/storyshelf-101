@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryShelf | Digital Library</title>
+    <link rel="stylesheet" href="style.css">
+ 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style> :root {
+    /* Light Mode (Default) - Warm & Cozy */
+    --bg-color: #F9F7F2;
+    --text-color: #2C2420;
+    --text-muted: #6B5B54;
+    --card-bg: #FFFFFF;
+    --primary-color: #D48C70;
+    /* Terracotta/Soft Orange */
+    --secondary-color: #8BA888;
+    /* Sage Green */
+    --accent-color: #E0D8C3;
+    /* Beige */
+    --border-color: #EDE6DA;
+    --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 10px 15px rgba(0, 0, 0, 0.08);
+    --font-heading: 'Libre Baskerville', serif;
+    --font-body: 'Inter', sans-serif;
+    --transition: all 0.3s ease;
+}
+
+/* ===========================
+   CSS LOGIC & STATE HANDLING 
+   =========================== */
+
+/* Hide the logic checkboxes/radios */
+.logic-input {
+    display: none;
+}
+
+/* --- Dark Mode Logic --- */
+/* When checkbox is checked, update variables within sibling content-wrapper */
+#theme-toggle-checkbox:checked~.content-wrapper,
+#theme-toggle-checkbox:checked~.modal-overlay {
+    --bg-color: #1E1E1E;
+    --text-color: #E0E0E0;
+    --text-muted: #A0A0A0;
+    --card-bg: #2D2D2D;
+    --primary-color: #E09F87;
+    --secondary-color: #9DBF9A;
+    --accent-color: #3D3D3D;
+    --border-color: #404040;
+    --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Toggle Icon Switching */
+.theme-toggle-label i {
+    display: none;
+}
+
+#theme-toggle-checkbox:not(:checked)~.content-wrapper .theme-toggle-label .fa-moon {
+    display: inline-block;
+}
+
+#theme-toggle-checkbox:checked~.content-wrapper .theme-toggle-label .fa-sun {
+    display: inline-block;
+}
+
+
+/* --- Filtering Logic --- */
+/* Default: all show. When specific filter checked, hide others */
+
+/* If 'fiction' checked, hide anything that IS NOT fiction */
+#filter-fiction:checked~.content-wrapper .book-card:not(.category-fiction) {
+    display: none;
+}
+
+/* If 'non-fiction' checked, hide anything that IS NOT non-fiction */
+#filter-non-fiction:checked~.content-wrapper .book-card:not(.category-non-fiction) {
+    display: none;
+}
+
+/* If 'tech' checked... */
+#filter-tech:checked~.content-wrapper .book-card:not(.category-tech) {
+    display: none;
+}
+
+/* If 'academic' checked... */
+#filter-academic:checked~.content-wrapper .book-card:not(.category-academic) {
+    display: none;
+}
+
+/* If 'self-help' checked... */
+#filter-self-help:checked~.content-wrapper .book-card:not(.category-self-help) {
+    display: none;
+}
+
+/* If 'novels' checked... (Assuming maps to category-novel) */
+#filter-novel:checked~.content-wrapper .book-card:not(.category-novel) {
+    display: none;
+}
+
+
+/* Styling Active Filter States (Visual Feedback) */
+#filter-all:checked~.content-wrapper label[for="filter-all"],
+#filter-fiction:checked~.content-wrapper label[for="filter-fiction"],
+#filter-non-fiction:checked~.content-wrapper label[for="filter-non-fiction"],
+#filter-tech:checked~.content-wrapper label[for="filter-tech"],
+#filter-academic:checked~.content-wrapper label[for="filter-academic"],
+#filter-self-help:checked~.content-wrapper label[for="filter-self-help"],
+#filter-novel:checked~.content-wrapper label[for="filter-novel"] {
+    background: var(--text-color);
+    color: var(--bg-color);
+    border-color: var(--text-color);
+}
+
+/* Also highlight category cards */
+#filter-fiction:checked~.content-wrapper label[for="filter-fiction"].category-card,
+#filter-non-fiction:checked~.content-wrapper label[for="filter-non-fiction"].category-card,
+#filter-tech:checked~.content-wrapper label[for="filter-tech"].category-card,
+#filter-academic:checked~.content-wrapper label[for="filter-academic"].category-card,
+#filter-self-help:checked~.content-wrapper label[for="filter-self-help"].category-card,
+#filter-novel:checked~.content-wrapper label[for="filter-novel"].category-card {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+#filter-fiction:checked~.content-wrapper label[for="filter-fiction"].category-card i,
+#filter-non-fiction:checked~.content-wrapper label[for="filter-non-fiction"].category-card i,
+#filter-tech:checked~.content-wrapper label[for="filter-tech"].category-card i,
+#filter-academic:checked~.content-wrapper label[for="filter-academic"].category-card i,
+#filter-self-help:checked~.content-wrapper label[for="filter-self-help"].category-card i,
+#filter-novel:checked~.content-wrapper label[for="filter-novel"].category-card i {
+    color: white;
+}
+
+
+/* --- Mobile Menu Logic --- */
+#menu-toggle-checkbox:checked~.content-wrapper .nav-links {
+    display: flex;
+    /* Show menu */
+}
+
+
+/* ===========================
+   STANDARD STYLING 
+   =========================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-color);
+    /* Initial load color */
+    color: #2C2420;
+    /* Fallback */
+    font-family: var(--font-body);
+    line-height: 1.6;
+}
+
+/* Wrapper inherits vars from checkbox logic */
+.content-wrapper {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    min-height: 100vh;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+}
+
+ul {
+    list-style: none;
+}
+
+button {
+    cursor: pointer;
+    font-family: var(--font-body);
+    border: none;
+    outline: none;
+}
+
+/* Navbar */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1rem 5%;
+}
+
+#theme-toggle-checkbox:checked~.content-wrapper .navbar {
+    background: rgba(30, 30, 30, 0.9);
+}
+
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.logo i {
+    color: var(--primary-color);
+}
+
+.nav-links {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+}
+
+.nav-links a {
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--primary-color);
+}
+
+.theme-toggle-label {
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: var(--text-color);
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: var(--transition);
+}
+
+.theme-toggle-label:hover {
+    background: var(--accent-color);
+}
+
+/* Hero Section */
+.hero {
+    padding: 6rem 5% 4rem;
+    text-align: center;
+    background: linear-gradient(180deg, var(--bg-color) 0%, var(--accent-color) 100%);
+}
+
+.hero-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.hero h1 {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+    line-height: 1.2;
+}
+
+.hero p {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+}
+
+.search-container {
+    background: var(--card-bg);
+    border-radius: 50px;
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    box-shadow: var(--shadow-md);
+    max-width: 600px;
+    margin: 0 auto;
+    border: 1px solid var(--border-color);
+}
+
+.search-icon {
+    color: var(--text-muted);
+    margin: 0 1rem;
+}
+
+.search-container input {
+    flex: 1;
+    border: none;
+    padding: 1rem;
+    font-size: 1rem;
+    background: transparent;
+    color: var(--text-color);
+    cursor: not-allowed;
+}
+
+.search-container input:focus {
+    outline: none;
+}
+
+.btn-search {
+    background: var(--primary-color);
+    color: white;
+    padding: 0.8rem 2rem;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-search:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(212, 140, 112, 0.4);
+}
+
+/* Categories */
+.section {
+    padding: 4rem 5%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.section-header h2 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.categories-grid {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.category-card {
+    background: var(--card-bg);
+    padding: 1.5rem 2.5rem;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: var(--transition);
+    min-width: 140px;
+}
+
+.category-card i {
+    font-size: 2rem;
+    color: var(--secondary-color);
+}
+
+.category-card span {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-sm);
+    border-color: var(--primary-color);
+}
+
+/* Books Grid */
+.bg-alt {
+    background-color: var(--bg-color);
+}
+
+.filter-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 0.6rem 1.5rem;
+    border-radius: 20px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-weight: 500;
+    transition: var(--transition);
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+    <input type="checkbox" id="theme-toggle-checkbox" class="logic-input">
+    <input type="checkbox" id="menu-toggle-checkbox" class="logic-input">
+    <input type="radio" name="category" id="filter-all" class="logic-input" checked>
+    <input type="radio" name="category" id="filter-fiction" class="logic-input">
+    <input type="radio" name="category" id="filter-non-fiction" class="logic-input">
+    <input type="radio" name="category" id="filter-tech" class="logic-input">
+    <input type="radio" name="category" id="filter-academic" class="logic-input">
+    <input type="radio" name="category" id="filter-self-help" class="logic-input">
+    <input type="radio" name="category" id="filter-novel" class="logic-input">
+
+
+    <div class="content-wrapper">
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="#home" class="logo">
+                    <i class="fas fa-book-open"></i> StoryShelf
+                </a>
+
+                <label for="menu-toggle-checkbox" class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </label>
+
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#catalog">Catalog</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="login.html" class="btn-login">Login</a></li>
+                    <li class="theme-toggle-wrapper">
+                        <label for="theme-toggle-checkbox" class="theme-toggle-label">
+                            <i class="fas fa-moon"></i>
+                            <i class="fas fa-sun"></i>
+                        </label>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        <header id="home" class="hero">
+            <div class="hero-content">
+                <h1 class="fade-in">A Place Where Stories Live</h1>
+                <p class="fade-in delay-1">Explore, discover, and organize your reading journey.</p>
+
+                <div class="search-container fade-in delay-2">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" placeholder="Search functionality requires JS..." disabled>
+                    <button class="btn-search">Search</button>
+                </div>
+            </div>
+        </header>
+        <section id="categories" class="section">
+            <div class="section-header">
+                <h2>Explore by Category</h2>
+                <p>Find your next favorite book.</p>
+            </div>
+          
+            <div class="categories-grid">
+                <label for="filter-fiction" class="category-card">
+                    <i class="fas fa-dragon"></i>
+                    <span>Fiction</span>
+                </label>
+                <label for="filter-non-fiction" class="category-card">
+                    <i class="fas fa-globe"></i>
+                    <span>Non-Fiction</span>
+                </label>
+                <label for="filter-tech" class="category-card">
+                    <i class="fas fa-laptop-code"></i>
+                    <span>Technology</span>
+                </label>
+                <label for="filter-academic" class="category-card">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Academic</span>
+                </label>
+                <label for="filter-self-help" class="category-card">
+                    <i class="fas fa-seedling"></i>
+                    <span>Self-Help</span>
+                </label>
+                <label for="filter-novel" class="category-card">
+                    <i class="fas fa-book"></i>
+                    <span>Novels</span>
+                </label>
+            </div>
+        </section>
+        <section id="catalog" class="section bg-alt">
+            <div class="section-header">
+                <h2>Featured Books</h2>
+                <div class="filter-controls">
+                    <label for="filter-all" class="filter-btn">All</label>
+                    <label for="filter-fiction" class="filter-btn">Fiction</label>
+                    <label for="filter-tech" class="filter-btn">Technology</label>
+                    <label for="filter-academic" class="filter-btn">Academic</label>
+                </div>
+            </div>
+
+            <div class="books-grid">
+
+                <!-- Book 1 -->
+                <div class="book-card category-fiction category-novel">
+                    <div class="book-image">
+                        <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=400&h=600"
+                            alt="The Great Gatsby">
+                    </div>
+                    <div class="book-info">
+                        <span class="book-meta">Fiction</span>
+                        <h3 class="book-title">The Great Gatsby</h3>
+                        <p class="book-author">by F. Scott Fitzgerald</p>
+                        <div class="book-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <div class="book-actions">
+                            <a href="#modal-book-1" class="btn-details">View Details</a>
+                            <button class="btn-fav"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Book 2 -->
+                <div class="book-card category-non-fiction">
+                    <div class="book-image">
+                        <img src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&q=80&w=400&h=600"
+                            alt="Sapiens">
+                    </div>
+                    <div class="book-info">
+                        <span class="book-meta">Non-Fiction</span>
+                        <h3 class="book-title">Sapiens</h3>
+                        <p class="book-author">by Yuval Noah Harari</p>
+                        <div class="book-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <div class="book-actions">
+                            <a href="#modal-book-2" class="btn-details">View Details</a>
+                            <button class="btn-fav"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Book 3 -->
+                <div class="book-card category-tech">
+                    <div class="book-image">
+                        <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&q=80&w=400&h=600"
+                            alt="Clean Code">
+                    </div>
+                    <div class="book-info">
+                        <span class="book-meta">Technology</span>
+                        <h3 class="book-title">Clean Code</h3>
+                        <p class="book-author">by Robert C. Martin</p>
+                        <div class="book-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <div class="book-actions">
+                            <a href="#modal-book-3" class="btn-details">View Details</a>
+                            <button class="btn-fav"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Book 4 -->
+                <div class="book-card category-self-help">
+                    <div class="book-image">
+                        <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=400&h=600"
+                            alt="Atomic Habits">
+                    </div>
+                    <div class="book-info">
+                        <span class="book-meta">Self-Help</span>
+                        <h3 class="book-title">Atomic Habits</h3>
+                        <p class="book-author">by James Clear</p>
+                        <div class="book-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <div class="book-actions">
+                            <a href="#modal-book-4" class="btn-details">View Details</a>
+                            <button class="btn-fav"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Book 5 -->
+                <div class="book-card category-fiction">
+                    <div class="book-image">
+                        <img src="https://images.unsplash.com/photo-1535905557558-afc4877a26fc?auto=format&fit=crop&q=80&w=400&h=600"
+                            alt="1984">
+                    </div>
+                    <div class="book-info">
+                        <span class="book-meta">Fiction</span>
+                        <h3 class="book-title">1984</h3>
+                        <p class="book-author">by George Orwell</p>
+                        <div class="book-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <div class="book-actions">
+                            <a href="#modal-book-5" class="btn-details">View Details</a>
+                            <button class="btn-fav"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Book 6 -->
+                <div class="book-card category-academic">
+                    <div class="book-image">
+                        <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&q=80&w=400&h=600"
+                            alt="Deep Learning">
+                    </div>
+                    <div class="book-info">
+                        <span class="book-meta">Academic</span>
+                        <h3 class="book-title">Deep Learning</h3>
+                        <p class="book-author">by Ian Goodfellow</p>
+                        <div class="book-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <div class="book-actions">
+                            <a href="#modal-book-6" class="btn-details">View Details</a>
+                            <button class="btn-fav"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+  
